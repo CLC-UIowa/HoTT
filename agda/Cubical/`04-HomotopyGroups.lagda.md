@@ -2,16 +2,11 @@
 {-# OPTIONS --rewriting --allow-unsolved-metas #-} 
 module `04-HomotopyGroups where
 
+open import Agda.Builtin.Equality.Rewrite
 open import Prelude.Paths
 open import `03-HITs
-open import Data.Maybe using (Maybe ; just ; nothing ; fromMaybe)
 open PropTrunc
 open GVars
-
-open import Agda.Builtin.Equality.Rewrite
-open import Relation.Binary.PropositionalEquality
-    renaming (_≡_ to _≣_) 
-    using ()
 ```
 
 # The Circle
@@ -258,20 +253,54 @@ And a predecessor like so:
 
 Now, before we define an equivalence on ℕ via suc, we'll need an important fact: our integers best be a set. The simplest way to show this is to exhibit that ℤ has decidable equality---by Hedberg's theorem, it is then a set.
 
+To that end, we need to prove that ℤ constructors are injective.
+
 ```agda 
-    discreteℤ : Discrete ℤ
-    discreteℤ (` x) (` x₁) = {! _≟_  !}
-    discreteℤ (` x) (— x₁) = no {!   !}
-    discreteℤ (` x) (neg-zero i) = {!   !}
-    discreteℤ (— x) (` x₁) = {!   !}
-    discreteℤ (— x) (— x₁) = {!   !}
-    discreteℤ (— x) (neg-zero i) = {!   !}
-    discreteℤ (neg-zero i) (` x) = {!   !}
-    discreteℤ (neg-zero i) (— x) = {!   !}
-    discreteℤ (neg-zero i) (neg-zero i₂) = {!   !} 
+    -- absolute value
+    abs : ℤ → ℕ 
+    abs (` x) = x
+    abs (— x) = x
+    abs (neg-zero i) = e i 
+      where 
+        e : abs (` 0) ≡ abs (— 0) 
+        e = refl 
+
+    -- Injectivity of (`) follows from congruence of abs
+    `-inj : ∀ {n m} → ` n ≡ ` m → n ≡ m 
+    `-inj = ap abs
+
+   -- And likewise for (—)
+    —-inj : ∀ {n m} → — n ≡ — m → n ≡ m 
+    —-inj = ap abs
+
+    -- only x = 0 has ` x ≡ — x 
+    only-zero : ∀ {n m} → ` n ≡ — m → (n ≡ 0) × (m ≡ 0) 
+    only-zero {zero} {zero} p = refl , refl
+    only-zero {zero} {suc m} p = ⊥-elim (snotz (—-inj (neg-zero ○ p) ⁻¹))
+    only-zero {suc n} {zero} p = ⊥-elim (snotz (`-inj (p ○ neg-zero)))
+    only-zero {suc n} {suc m} p = {! injSuc (ap abs p)  !} 
+```
+
+Next: ℤ is Discrete (we have decidable equality on ℤ).
+
+```agda 
+    _≡ℤ?_ : Discrete ℤ
+    (` n) ≡ℤ? (` m) with n ≡ℕ? m 
+    ... | yes p = yes (ap `_ p)
+    ... | no ¬p = no (¬p ∘ `-inj)
+    (` n) ≡ℤ? (— m) with n ≡ℕ? m 
+    ... | yes p = {!   !}
+    ... | no ¬p = {!   !} 
+    (` n) ≡ℤ? neg-zero i = {!   !}
+    (— n) ≡ℤ? (` m) = {!   !}
+    (— n) ≡ℤ? (— m) = {!   !}
+    (— n) ≡ℤ? neg-zero i = {!   !}
+    neg-zero i ≡ℤ? (` n) = {!   !}
+    neg-zero i ≡ℤ? (— n) = {!   !}
+    neg-zero i ≡ℤ? neg-zero i₂ = {!   !} 
 
     ℤ-set : isSet ℤ 
-    ℤ-set = Discrete⇒isSet discreteℤ 
+    ℤ-set = Discrete⇒isSet _≡ℤ?_ 
 ``` 
 
 ```agda

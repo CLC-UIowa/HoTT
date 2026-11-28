@@ -2,33 +2,47 @@ module Prelude.Base where
 
 open import Agda.Primitive public
 
-open import Data.Bool using 
-  (true ; false ; Bool ; not)
-  renaming (_∧_ to and ; _∨_ to or) public
-open import Data.Product
-    renaming (proj₁ to fst ; proj₂ to snd)
-    using (_×_ ; Σ ; Σ-syntax ; _,_ ; <_,_> ; curry ; uncurry ; map₂ ; assocˡ ; assocʳ) public
-open import Data.Product.Properties using (Σ-≡,≡→≡) public
-open import Data.Sum
-    using (inj₁ ; inj₂ ; [_,_] ; _⊎_) public
-open import Data.Unit using (⊤ ; tt) public
-open import Data.Unit.Polymorphic renaming (⊤ to ⊤ₚ ; tt to ttₚ) public
-open import Data.Empty using (⊥ ; ⊥-elim) public
-open import Data.Empty.Polymorphic renaming (⊥ to ⊥ₚ ; ⊥-elim to ⊥ₚ-elim) public
-open import Data.Fin
-  using (Fin ; fromℕ)
-  renaming (zero to fzero ; suc to fsuc) public
-open import Data.Nat using (ℕ ; suc ; zero ; _≤_ ; z≤n ; s≤s) public
-open import Data.Nat.Properties using (≤-irrelevant ; ≤-antisym) public
-open import Relation.Nullary using (¬_) public
+-- Data
+open import Cubical.Data.Maybe using (Maybe ; just ; nothing)
+open import Cubical.Data.Bool using 
+  (true ; false ; Bool ; not) public
+open import Cubical.Data.Sigma
+  using (Σ ; Σ-syntax ; _,_ ; _×_ ; fst ; snd) public 
+    -- using ( Σ ; Σ-syntax ; _,_ ; <_,_> ; curry ; uncurry ; map₂ ; assocˡ ; assocʳ) public
+-- open import Cubical.Data.Product.Properties using (Σ-≡,≡→≡) public
+open import Cubical.Data.Sum
+    renaming (inl to left ; inr to right)
+    using (_⊎_) public
+open import Cubical.Data.Unit 
+  renaming (Unit to ⊤ ; Unit* to ⊤⋆) 
+  using (tt) public
+open import Cubical.Data.Empty using (⊥ ; elim) public 
+-- open import Cubical.Data.Unit.Polymorphic renaming (⊤ to ⊤ₚ ; tt to ttₚ) hiding (_≟_) public
+-- open import Cubical.Data.Empty.Polymorphic renaming (⊥ to ⊥ₚ ; ⊥-elim to ⊥ₚ-elim) public
+open import Cubical.Data.Fin
+  using (Fin)
+  renaming (fromℕ≤ to fromℕ) public
+open import Cubical.Data.Nat 
+  using (ℕ ; suc ; zero ; znots ; snotz ; sucn≠n ; injSuc) renaming (discreteℕ to _≡ℕ?_) public
+open import Data.String using (String)
+
+-- Relation 
+open import Cubical.Relation.Nullary public   
+
+-- Function 
 open import Function hiding (_↔_ ; _↪_ ; Surjective ; _⇔_) public
 
-open import Data.String using (String)
 -----------------------------------------------------------------------------
 module GVars where 
   variable
     ℓ ℓ₁ ℓ₂ ℓ₃ : Level
     A B C : Set ℓ
+
+-----------------------------------------------------------------------------
+-- I like this def better 
+
+  ⊥-elim : ⊥ → A
+  ⊥-elim {A = A} = elim {A = const A}
 
 -----------------------------------------------------------------------------
 -- Rewriting  
