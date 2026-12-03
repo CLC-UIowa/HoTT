@@ -284,17 +284,43 @@ To that end, we need to prove that ℤ constructors are injective.
 Next: ℤ is Discrete (we have decidable equality on ℤ).
 
 ```agda 
+    infixr 5 _≡ℤ?_
     _≡ℤ?_ : Discrete ℤ
     (` n) ≡ℤ? (` m) with n ≡ℕ? m 
     ... | yes p = yes (ap `_ p)
     ... | no ¬p = no (¬p ∘ `-inj)
-    (` n) ≡ℤ? (— m) with n ≡ℕ? m 
-    ... | yes p = {!   !}
-    ... | no ¬p = {!   !} 
-    (` n) ≡ℤ? neg-zero i = {!   !}
-    (— n) ≡ℤ? (` m) = {!   !}
-    (— n) ≡ℤ? (— m) = {!   !}
-    (— n) ≡ℤ? neg-zero i = {!   !}
+    (` n) ≡ℤ? (— m) with n ≡ℕ? m | n ≡ℕ? 0 
+    ... | yes p | yes q = 
+      tr (λ x → Dec ((` n) ≡ (— x))) p 
+      (tr (λ x → Dec ((` x) ≡ (— x))) (q ⁻¹) (yes (neg-zero ⁻¹)))
+    ... | yes p | no q = 
+      tr (λ x → Dec ((` n) ≡ (— x))) p 
+        (no (q ∘ fst ∘ only-zero))
+    ... | no ¬p | w = no (λ q →  ¬p (only-zero q .fst ○ (only-zero q .snd ⁻¹))) 
+    (— n) ≡ℤ? (` m) with n ≡ℕ? m | n ≡ℕ? 0 
+    ... | yes p | yes q = 
+      tr (λ x → Dec ((— n) ≡ (` x))) p 
+      (tr (λ x → Dec ((— x) ≡ (` x))) (q ⁻¹) (yes neg-zero))
+    ... | yes p | no q = 
+      tr (λ x → Dec ((— n) ≡ (` x))) p 
+        (no (q ∘ fst ∘ only-zero ∘ sym)) -- (q ∘ fst ∘ only-zero)
+    ... | no ¬p | w = no 
+      (λ q →  ¬p (only-zero (q ⁻¹) .snd ○ (only-zero (q ⁻¹) .fst ⁻¹)))  -- 
+    (— n) ≡ℤ? (— m)  with n ≡ℕ? m 
+    ... | yes p = yes (ap —_ p)
+    ... | no ¬p = no (¬p ∘ —-inj)
+    (` n) ≡ℤ? neg-zero i =  pf i
+      where
+--         Discrete ℤ = ∀ (x y : ℤ) → Dec (x ≡ y)
+--         (– n) ≡ℤ?_ : (y : ℤ) → Dec (– n ≡ y)
+        pf : PathP 
+             (λ i → Dec (` n ≡ (neg-zero i))) 
+             ((` n) ≡ℤ? — 0) 
+             ((` n) ≡ℤ? ` 0)
+        pf j with n ≡ℕ? 0
+        ... | yes p = tr (λ n → Dec ((` n) ≡ neg-zero j)) (p ⁻¹) {!yes ?!} 
+        ... | no  q = {!!} 
+    (— n) ≡ℤ? neg-zero i = {!ap (n ≡ℤ   !}
     neg-zero i ≡ℤ? (` n) = {!   !}
     neg-zero i ≡ℤ? (— n) = {!   !}
     neg-zero i ≡ℤ? neg-zero i₂ = {!   !} 
